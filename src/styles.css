@@ -1,0 +1,10 @@
+/* Global styles. Component styles live next to their components. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+}

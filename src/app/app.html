@@ -1,0 +1,57 @@
+<main>
+  <header>
+    <h1>Zoneless migration board</h1>
+    <p>
+      A small Angular dashboard with no Zone.js in the bundle. All state lives in
+      signals; the stats below are <code>computed()</code> values, and the task list
+      re-renders because the template reads those signals — not because a patched
+      <code>setTimeout</code> told Angular to check everything.
+    </p>
+  </header>
+
+  <section class="stats" aria-label="Task statistics">
+    <app-stat-card label="Total tasks" [value]="store.stats().total" />
+    <app-stat-card label="Open" [value]="store.stats().open" />
+    <app-stat-card label="Done" [value]="store.stats().done" />
+    <app-stat-card
+      label="Completion"
+      [value]="store.stats().completionRate + '%'"
+      hint="Derived with computed()"
+    />
+  </section>
+
+  <section aria-label="Tasks">
+    <app-task-form (added)="addTask($event)" />
+
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter tasks">
+        @for (filter of filters; track filter.value) {
+          <button
+            type="button"
+            [class.active]="store.filter() === filter.value"
+            (click)="store.setFilter(filter.value)"
+          >
+            {{ filter.label }}
+          </button>
+        }
+      </div>
+      @if (store.stats().done > 0) {
+        <button type="button" class="clear" (click)="store.clearDone()">Clear done</button>
+      }
+    </div>
+
+    <ul class="tasks">
+      @for (task of store.visibleTasks(); track task.id) {
+        <app-task-item
+          [task]="task"
+          (toggled)="store.toggleTask($event)"
+          (removed)="store.removeTask($event)"
+        />
+      } @empty {
+        <li class="empty">Nothing here. Add a task above, or pick another filter.</li>
+      }
+    </ul>
+  </section>
+
+  <app-migration-lab />
+</main>
